@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 工具导航 - 最实用的AI工具合集</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 40px 20px 30px;
+            text-align: center;
+            border-bottom: 1px solid #2a2a4a;
+        }
+        .header h1 { font-size: 28px; color: #60a5fa; letter-spacing: 2px; }
+        .header p { color: #888; font-size: 14px; margin-top: 8px; }
+        .header .count { color: #4ade80; font-weight: bold; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        /* 分类筛选 */
+        .filters {
+            display: flex; gap: 8px; flex-wrap: wrap;
+            justify-content: center; margin-bottom: 25px;
+        }
+        .filter-btn {
+            background: #1e1e2e; border: 1px solid #2a2a4a;
+            color: #888; padding: 6px 16px; border-radius: 20px;
+            cursor: pointer; font-size: 13px; transition: all 0.2s;
+        }
+        .filter-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+        .filter-btn.active { background: #60a5fa; color: #000; border-color: #60a5fa; }
+
+        /* 搜索 */
+        .search-box {
+            width: 100%; max-width: 400px; margin: 0 auto 25px;
+            display: block;
+            background: #1e1e2e; border: 1px solid #2a2a4a;
+            color: #e0e0e0; padding: 10px 16px; border-radius: 8px;
+            font-size: 14px; outline: none;
+        }
+        .search-box:focus { border-color: #60a5fa; }
+
+        /* 工具卡片网格 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .card {
+            background: #1a1a2e; border: 1px solid #2a2a4a;
+            border-radius: 10px; padding: 20px;
+            transition: all 0.3s; cursor: pointer;
+        }
+        .card:hover {
+            border-color: #60a5fa; transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(96,165,250,0.1);
+        }
+        .card .tag {
+            display: inline-block;
+            background: rgba(96,165,250,0.15); color: #60a5fa;
+            font-size: 11px; padding: 2px 8px; border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        .card h3 { font-size: 17px; margin-bottom: 6px; }
+        .card p { font-size: 13px; color: #888; line-height: 1.5; }
+        .card .url {
+            font-size: 12px; color: #4ade80; margin-top: 10px;
+            word-break: break-all;
+        }
+        .card .visit-btn {
+            display: inline-block; margin-top: 12px;
+            background: #60a5fa; color: #000; border: none;
+            padding: 6px 16px; border-radius: 6px; cursor: pointer;
+            font-size: 13px; font-weight: 500;
+        }
+        .card .visit-btn:hover { background: #4a8ee6; }
+
+        /* 后台编辑 */
+        .admin-toggle {
+            position: fixed; bottom: 20px; right: 20px;
+            background: #2a2a4a; border: 1px solid #4a4a6a;
+            color: #888; width: 40px; height: 40px; border-radius: 50%;
+            cursor: pointer; font-size: 18px; display: flex;
+            align-items: center; justify-content: center;
+            transition: all 0.3s; z-index: 100;
+        }
+        .admin-toggle:hover { background: #3a3a5a; color: #60a5fa; }
+
+        .admin-panel {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8); z-index: 200;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .admin-panel.show { display: flex; }
+        .admin-box {
+            background: #1a1a2e; border: 1px solid #60a5fa;
+            border-radius: 12px; padding: 25px; max-width: 500px; width: 100%;
+            max-height: 80vh; overflow-y: auto;
+        }
+        .admin-box h2 { color: #60a5fa; margin-bottom: 15px; }
+        .admin-box label { display: block; font-size: 13px; color: #888; margin-top: 10px; }
+        .admin-box input, .admin-box select, .admin-box textarea {
+            width: 100%; background: #0f0f0f; border: 1px solid #2a2a4a;
+            color: #e0e0e0; padding: 8px 10px; border-radius: 4px;
+            margin-top: 4px; font-size: 14px;
+        }
+        .admin-box textarea { min-height: 60px; resize: vertical; }
+        .admin-box .btn-row { display: flex; gap: 10px; margin-top: 15px; }
+        .admin-box .btn-save {
+            flex: 1; background: #4ade80; color: #000; border: none;
+            padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold;
+        }
+        .admin-box .btn-cancel {
+            flex: 1; background: #2a2a4a; color: #888; border: none;
+            padding: 10px; border-radius: 6px; cursor: pointer;
+        }
+        .admin-box .tool-list-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8px; border-bottom: 1px solid #2a2a4a; font-size: 13px;
+        }
+        .admin-box .tool-list-item .del {
+            color: #f87171; cursor: pointer; font-size: 18px;
+        }
+
+        .footer {
+            text-align: center; padding: 30px; color: #555; font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 22px; }
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        /* 加载 */
+        .loading {
+            text-align: center; padding: 60px; color: #555;
+        }
+        .loading .spinner {
+            width: 40px; height: 40px; border: 3px solid #2a2a4a;
+            border-top-color: #60a5fa; border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin: 0 auto 15px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>AI 工具导航</h1>
+    <p>收录最实用的 AI 工具 · 当前共 <span class="count" id="countNum">0</span> 个</p>
+</div>
+
+<div class="container">
+    <div class="filters" id="filters"></div>
+    <input class="search-box" id="searchInput" placeholder="搜索工具名称或描述..." oninput="renderTools()">
+
+    <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>正在加载工具列表...</p>
+    </div>
+
+    <div class="grid" id="toolGrid"></div>
+</div>
+
+<!-- 后台编辑按钮 -->
+<div class="admin-toggle" onclick="toggleAdmin()" title="管理工具">✎</div>
+
+<!-- 后台面板 -->
+<div class="admin-panel" id="adminPanel">
+    <div class="admin-box">
+        <h2>管理 AI 工具</h2>
+        <div style="margin-bottom:15px;max-height:200px;overflow-y:auto;" id="toolList"></div>
+        <hr style="border-color:#2a2a4a;margin-bottom:15px;">
+        <h3 style="color:#888;font-size:14px;">添加新工具</h3>
+        <label>名称</label>
+        <input id="editName" placeholder="ChatGPT">
+        <label>链接</label>
+        <input id="editUrl" placeholder="https://chat.openai.com">
+        <label>描述</label>
+        <textarea id="editDesc" placeholder="OpenAI开发的对话AI..."></textarea>
+        <label>分类</label>
+        <select id="editCategory">
+            <option value="对话">对话</option>
+            <option value="写作">写作</option>
+            <option value="图像">图像</option>
+            <option value="视频">视频</option>
+            <option value="编程">编程</option>
+            <option value="音频">音频</option>
+            <option value="办公">办公</option>
+            <option value="其他">其他</option>
+        </select>
+        <div class="btn-row">
+            <button class="btn-save" onclick="addTool()">添加</button>
+            <button class="btn-cancel" onclick="toggleAdmin()">关闭</button>
+        </div>
+        <p style="color:#555;font-size:11px;margin-top:10px;">* 数据保存在浏览器本地，清除缓存会丢失。建议定期导出备份。</p>
+        <div class="btn-row" style="margin-top:8px;">
+            <button class="btn-cancel" onclick="exportData()" style="font-size:12px;">导出备份</button>
+            <button class="btn-cancel" onclick="document.getElementById('importFile').click()" style="font-size:12px;">导入备份</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+    </div>
+</div>
+
+<div class="footer">AI 工具导航 · 数据存储于浏览器本地</div>
+
+<script>
+// ===== 默认数据（内置一批常用AI工具） =====
+const DEFAULT_TOOLS = [
+    { name: "ChatGPT", url: "https://chat.openai.com", desc: "OpenAI开发的对话AI，支持多轮对话、代码生成、文档分析等", category: "对话" },
+    { name: "Claude", url: "https://claude.ai", desc: "Anthropic开发的AI助手，擅长长文本、深度分析、编程", category: "对话" },
+    { name: "DeepSeek", url: "https://chat.deepseek.com", desc: "国产大模型，推理能力强，支持联网搜索", category: "对话" },
+    { name: "Gemini", url: "https://gemini.google.com", desc: "Google开发的多模态AI助手", category: "对话" },
+    { name: "Grok", url: "https://grok.com", desc: "xAI开发的AI助手，实时信息获取能力强", category: "对话" },
+    { name: "通义千问", url: "https://tongyi.aliyun.com", desc: "阿里云开发的AI大模型，支持多模态", category: "对话" },
+    { name: "文心一言", url: "https://yiyan.baidu.com", desc: "百度开发的AI对话助手", category: "对话" },
+    { name: "Kimi", url: "https://kimi.moonshot.cn", desc: "月之暗面开发的AI助手，超长上下文处理能力强", category: "对话" },
+    { name: "豆包", url: "https://www.doubao.com", desc: "字节跳动开发的AI助手", category: "对话" },
+    { name: "Cursor", url: "https://cursor.sh", desc: "AI驱动的代码编辑器，内置Claude/GPT，智能编程", category: "编程" },
+    { name: "GitHub Copilot", url: "https://github.com/features/copilot", desc: "GitHub推出的AI编程助手，支持多种IDE", category: "编程" },
+    { name: "Windsurf", url: "https://codeium.com/windsurf", desc: "AI驱动的IDE，智能代码补全和生成", category: "编程" },
+    { name: "Replit Agent", url: "https://replit.com", desc: "浏览器IDE，AI Agent可自动构建完整应用", category: "编程" },
+    { name: "Midjourney", url: "https://www.midjourney.com", desc: "最流行的AI图像生成工具，效果精美", category: "图像" },
+    { name: "Stable Diffusion", url: "https://stability.ai", desc: "开源图像生成模型，可本地部署", category: "图像" },
+    { name: "DALL-E", url: "https://openai.com/dall-e", desc: "OpenAI开发的图像生成工具", category: "图像" },
+    { name: "Canva AI", url: "https://www.canva.com", desc: "在线设计平台，集成多种AI设计功能", category: "图像" },
+    { name: "Runway", url: "https://runwayml.com", desc: "AI视频生成和编辑工具", category: "视频" },
+    { name: "Sora", url: "https://openai.com/sora", desc: "OpenAI的视频生成模型", category: "视频" },
+    { name: "剪映", url: "https://www.capcut.cn", desc: "字节跳动出品的视频剪辑工具，AI功能丰富", category: "视频" },
+    { name: "ElevenLabs", url: "https://elevenlabs.io", desc: "AI语音合成工具，音色逼真自然", category: "音频" },
+    { name: "Suno", url: "https://suno.com", desc: "AI音乐生成，文字转歌曲", category: "音频" },
+    { name: "Notion AI", url: "https://www.notion.so", desc: "笔记+AI写作辅助，知识管理神器", category: "写作" },
+    { name: "Grammarly", url: "https://www.grammarly.com", desc: "AI英文写作助手，语法检查和改写", category: "写作" },
+    { name: "Gamma", url: "https://gamma.app", desc: "AI生成演示文稿和文档", category: "办公" },
+    { name: "Perplexity", url: "https://www.perplexity.ai", desc: "AI搜索引擎，带来源的深度回答", category: "其他" },
+    { name: "Hugging Face", url: "https://huggingface.co", desc: "AI模型社区，开源模型和数据集", category: "编程" },
+    { name: "Poe", url: "https://poe.com", desc: "多模型聚合平台，一个账号用多种AI", category: "对话" },
+    { name: "Coze", url: "https://www.coze.com", desc: "字节跳动推出的AI Bot构建平台", category: "其他" },
+    { name: "Napkin AI", url: "https://napkin.ai", desc: "AI流程图和图表生成工具", category: "办公" },
+    { name: "Otter.ai", url: "https://otter.ai", desc: "AI会议记录和语音转文字", category: "办公" },
+    { name: "Beautiful.ai", url: "https://www.beautiful.ai", desc: "AI自动排版幻灯片设计工具", category: "办公" },
+    { name: "Jasper", url: "https://www.jasper.ai", desc: "AI营销文案生成工具", category: "写作" },
+    { name: "Copy.ai", url: "https://www.copy.ai", desc: "AI文案和营销内容生成", category: "写作" },
+    { name: "Leonardo.ai", url: "https://leonardo.ai", desc: "AI图像生成和素材创作平台", category: "图像" },
+    { name: "Ideogram", url: "https://ideogram.ai", desc: "AI图像生成，文字渲染能力强", category: "图像" },
+    { name: "HeyGen", url: "https://www.heygen.com", desc: "AI数字人视频生成，照片说话", category: "视频" },
+    { name: "Pika", url: "https://pika.art", desc: "AI视频生成和编辑工具", category: "视频" },
+    { name: "Descript", url: "https://www.descript.com", desc: "AI音视频编辑，像编辑文档一样剪视频", category: "视频" },
+    { name: "MusicLM", url: "https://aitestkitchen.withgoogle.com", desc: "Google的AI音乐生成工具", category: "音频" },
+];
+
+// ===== 数据管理 =====
+function getTools() {
+    const stored = localStorage.getItem('ai_tools_data');
+    if (stored) {
+        try { return JSON.parse(stored); } catch(e) {}
+    }
+    return DEFAULT_TOOLS;
+}
+
+function saveTools(tools) {
+    localStorage.setItem('ai_tools_data', JSON.stringify(tools));
+}
+
+function getCategories(tools) {
+    const cats = new Set();
+    tools.forEach(t => cats.add(t.category));
+    return Array.from(cats).sort();
+}
+
+// ===== 渲染 =====
+let currentCategory = '全部';
+
+function renderTools() {
+    const tools = getTools();
+    const search = document.getElementById('searchInput').value.toLowerCase();
+
+    let filtered = tools.filter(t => {
+        if (currentCategory !== '全部' && t.category !== currentCategory) return false;
+        if (search && !t.name.toLowerCase().includes(search) && !t.desc.toLowerCase().includes(search)) return false;
+        return true;
+    });
+
+    document.getElementById('countNum').textContent = tools.length;
+
+    // 分类按钮
+    const cats = getCategories(tools);
+    const filtersEl = document.getElementById('filters');
+    filtersEl.innerHTML = '<button class="filter-btn ' + (currentCategory === '全部' ? 'active' : '') + '" onclick="setCategory(\'全部\')">全部</button>';
+    cats.forEach(c => {
+        filtersEl.innerHTML += '<button class="filter-btn ' + (currentCategory === c ? 'active' : '') + '" onclick="setCategory(\'' + c + '\')">' + c + '</button>';
+    });
+
+    // 网格
+    const grid = document.getElementById('toolGrid');
+    if (filtered.length === 0) {
+        grid.innerHTML = '<div style="text-align:center;padding:40px;color:#555;">没有找到匹配的工具</div>';
+        return;
+    }
+
+    grid.innerHTML = filtered.map(t => `
+        <div class="card" onclick="window.open('${t.url}','_blank')">
+            <div class="tag">${t.category}</div>
+            <h3>${t.name}</h3>
+            <p>${t.desc}</p>
+            <div class="url">${t.url}</div>
+            <button class="visit-btn" onclick="event.stopPropagation();window.open('${t.url}','_blank')">访问</button>
+        </div>
+    `).join('');
+}
+
+function setCategory(cat) {
+    currentCategory = cat;
+    renderTools();
+}
+
+// ===== 后台管理 =====
+function toggleAdmin() {
+    const panel = document.getElementById('adminPanel');
+    panel.classList.toggle('show');
+    if (panel.classList.contains('show')) renderToolList();
+}
+
+function renderToolList() {
+    const tools = getTools();
+    const el = document.getElementById('toolList');
+    el.innerHTML = tools.map((t, i) => `
+        <div class="tool-list-item">
+            <span><b>${t.name}</b> [${t.category}]</span>
+            <span class="del" onclick="deleteTool(${i})">×</span>
+        </div>
+    `).join('');
+}
+
+function addTool() {
+    const name = document.getElementById('editName').value.trim();
+    const url = document.getElementById('editUrl').value.trim();
+    const desc = document.getElementById('editDesc').value.trim();
+    const category = document.getElementById('editCategory').value;
+
+    if (!name || !url) { alert('名称和链接不能为空'); return; }
+
+    const tools = getTools();
+    tools.push({ name, url, desc, category });
+    saveTools(tools);
+    renderToolList();
+    renderTools();
+
+    document.getElementById('editName').value = '';
+    document.getElementById('editUrl').value = '';
+    document.getElementById('editDesc').value = '';
+}
+
+function deleteTool(index) {
+    if (!confirm('确定删除？')) return;
+    const tools = getTools();
+    tools.splice(index, 1);
+    saveTools(tools);
+    renderToolList();
+    renderTools();
+}
+
+function exportData() {
+    const data = JSON.stringify(getTools(), null, 2);
+    const blob = new Blob([data], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ai_tools_backup_' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+}
+
+function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (Array.isArray(data)) {
+                saveTools(data);
+                renderTools();
+                renderToolList();
+                alert('导入成功！共 ' + data.length + ' 个工具');
+            }
+        } catch(err) {
+            alert('导入失败：文件格式错误');
+        }
+    };
+    reader.readAsText(file);
+}
+
+// ===== 初始化 =====
+document.getElementById('loading').style.display = 'none';
+renderTools();
+</script>
+</body>
+</html>
