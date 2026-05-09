@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AINterior | AI室内设计大师 - 拍张照片，AI秒出设计方案</title>
+  <meta name="description" content="AINterior - 国内领先的AI室内设计平台。拍张房间照片，AI秒出多种风格设计方案。支持毛坯房、精装改造、3D漫游。">
+  <link rel="icon" href="favicon/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 上传区域样式 */
+    .design-section{padding:80px 0;background:var(--bg-secondary)}
+    .design-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+    .upload-area{aspect-ratio:4/3;border:2px dashed var(--border-light);border-radius:var(--radius-xl);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);background:var(--bg-card);overflow:hidden;position:relative}
+    .upload-area:hover{border-color:var(--accent);background:rgba(168,85,247,0.03)}
+    .upload-area.dragover{border-color:var(--accent);background:rgba(168,85,247,0.06)}
+    .upload-icon{font-size:3rem;margin-bottom:12px;opacity:0.5}
+    .upload-text{color:var(--text-muted);font-size:14px}
+    .upload-hint{color:var(--text-muted);font-size:12px;margin-top:8px}
+    #photo-input{display:none}
+    .style-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+    .style-row select,.style-row input{width:100%}
+    .result-area{margin-top:24px;display:none}
+    .result-area img{width:100%;border-radius:var(--radius-lg);border:1px solid var(--border-color)}
+    .result-loading{text-align:center;padding:40px;display:none}
+    .result-loading .spinner{width:40px;height:40px;border:3px solid var(--border-light);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .result-loading p{color:var(--text-muted);font-size:14px}
+    .design-tips{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);padding:24px;margin-top:24px}
+    .design-tips h4{font-size:14px;margin-bottom:12px;color:var(--text-primary)}
+    .design-tips li{font-size:13px;color:var(--text-muted);padding:6px 0;list-style:none;padding-left:20px;position:relative}
+    .design-tips li::before{content:'💡';position:absolute;left:0}
+    .login-prompt{text-align:center;padding:20px;background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.15);border-radius:var(--radius-lg);margin-bottom:20px}
+    .login-prompt p{font-size:14px;color:var(--text-secondary);margin-bottom:8px}
+    /* 设计历史 */
+    .history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-top:24px}
+    .history-item{border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-card);border:1px solid var(--border-color);transition:var(--transition)}
+    .history-item:hover{border-color:var(--accent)}
+    .history-item.processing{opacity:0.6}
+    .history-thumb{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background-size:cover!important}
+    .history-info{display:flex;justify-content:space-between;padding:10px 14px;font-size:12px}
+    .history-style{color:var(--text-primary);font-weight:600}
+    .history-date{color:var(--text-muted)}
+    /* 状态栏 */
+    .user-status{display:flex;align-items:center;gap:8px;padding:10px 16px;background:rgba(168,85,247,0.06);border-radius:100px;font-size:13px;cursor:pointer}
+    .user-status:hover{background:rgba(168,85,247,0.1)}
+    .user-dot{width:8px;height:8px;border-radius:50%;background:#34d399}
+    /* 隐藏注册按钮区 */
+    .hide-when-login{display:inline}
+    @media(max-width:768px){.design-grid{grid-template-columns:1fr}.style-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="/" class="logo">AINterior<span class="tm">™</span></a>
+      <nav class="nav" id="nav">
+        <a href="#design">AI设计</a>
+        <a href="#styles">设计风格</a>
+        <a href="gallery/">案例展示</a>
+        <a href="pricing/">定价方案</a>
+        <a href="login/" class="nav-login">登录</a>
+        <a href="login/" class="btn btn-sm btn-gradient nav-register">免费开始</a>
+      </nav>
+      <button class="hamburger" id="hamburger" aria-label="菜单"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="container hero-inner">
+      <div class="hero-badges"><span class="badge">🏆 国内 AI 室内设计 APP 第1名</span></div>
+      <h1 class="hero-title">🔥 辞掉你的室内设计师</h1>
+      <div class="hero-features">
+        <div class="hero-feature"><span class="hf-icon">🤳</span><span>拍张房间照片，AI <strong>秒出设计方案</strong></span></div>
+        <div class="hero-feature"><span class="hf-icon">🎨</span><span>从现代、极简到新中式，<strong>多种风格</strong>任你选</span></div>
+        <div class="hero-feature"><span class="hf-icon">⚡️</span><span>把你的草图变成<strong>照片级效果图</strong></span></div>
+      </div>
+      <div class="hero-cta" data-animate>
+        <p class="hero-cta-hint">✨ 不到1分钟就能拿到你的第一版设计！</p>
+        <form class="hero-form" id="signup-form">
+          <input type="email" class="input hero-input" placeholder="输入你的邮箱..." required>
+          <label class="hero-checkbox">
+            <input type="checkbox" checked><span>我已阅读并同意《服务协议》</span>
+          </label>
+          <button type="submit" class="btn btn-gradient btn-lg hero-btn">立即AI设计 →</button>
+        </form>
+        <div class="hero-divider"><span>或</span></div>
+        <button class="btn btn-outline btn-wechat" onclick="window.location.href='/login/'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.045c.134 0 .24-.11.24-.245 0-.06-.024-.12-.04-.178l-.325-1.233a.492.492 0 0 1 .178-.553C23.028 18.333 24 16.592 24 14.628c0-3.299-3.063-5.77-7.062-5.77zm-2.18 2.453c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.36 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982z"/></svg>
+          使用微信登录
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI设计核心区 -->
+  <section class="design-section" id="design">
+    <div class="container">
+      <h2 class="section-title" data-animate>拍张照片，AI秒出设计</h2>
+      <div class="design-grid" data-animate>
+        <div>
+          <form id="design-form">
+            <div class="login-prompt hide-when-login" id="login-prompt">
+              <p>🔒 上传即表示你同意服务协议</p>
+              <a href="login/" class="btn btn-sm btn-gradient" style="font-size:12px;padding:6px 16px">登录后使用</a>
+            </div>
+            <div class="upload-area" id="upload-area">
+              <div id="photo-preview" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <div class="upload-icon">📸</div>
+                <div class="upload-text">点击上传房间照片</div>
+                <div class="upload-hint">支持 JPG / PNG，建议光线充足</div>
+              </div>
+            </div>
+            <input type="file" id="photo-input" accept="image/*">
+            <div class="style-row" style="margin-top:16px">
+              <select class="input" id="style-select">
+                <option value="现代简约">现代简约</option>
+                <option value="北欧风">北欧风</option>
+                <option value="新中式">新中式</option>
+                <option value="工业风">工业风</option>
+                <option value="轻法式">轻法式</option>
+                <option value="日式原木">日式原木</option>
+                <option value="美式复古">美式复古</option>
+                <option value="侘寂风">侘寂风</option>
+              </select>
+              <input type="text" class="input" id="prompt-input" placeholder="可选：补充描述（如「要有落地窗」）">
+            </div>
+            <button type="submit" class="btn btn-gradient btn-lg" id="generate-btn" style="width:100%">开始AI设计 →</button>
+          </form>
+          <div class="result-loading" id="result-loading">
+            <div class="spinner"></div>
+            <p>🎨 AI正在设计你的理想空间...</p>
+          </div>
+          <div class="result-area" id="result-area">
+            <h3 style="font-size:16px;margin-bottom:12px;color:var(--text-secondary)">✨ AI生成效果</h3>
+            <img id="result-image" src="" alt="AI设计效果图">
+          </div>
+        </div>
+        <div>
+          <div class="design-tips">
+            <h4>💡 拍摄建议</h4>
+            <li>站在房间角落拍摄，拍全整个空间</li>
+            <li>保证光线充足，效果更佳</li>
+            <li>避免画面中有太多杂物</li>
+            <li>拍完后选择喜欢的风格，AI自动生成</li>
+          </div>
+          <div class="design-tips" style="margin-top:12px">
+            <h4>🎨 支持的风格</h4>
+            <li>现代简约 · 北欧风 · 新中式</li>
+            <li>工业风 · 轻法式 · 日式原木</li>
+            <li>美式复古 · 侘寂风</li>
+          </div>
+          <div class="design-tips" style="margin-top:12px">
+            <h4>📊 我的设计记录</h4>
+            <div id="design-history">
+              <p style="color:var(--text-muted);font-size:13px">登录后查看你的设计历史</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 信任标志 -->
+  <section class="trust-bar">
+    <div class="container">
+      <div class="trust-row">
+        <span class="trust-label">合作企业</span>
+        <div class="trust-logos">
+          <span class="trust-logo">万科</span>
+          <span class="trust-logo">碧桂园</span>
+          <span class="trust-logo">金螳螂</span>
+          <span class="trust-logo">东易日盛</span>
+        </div>
+      </div>
+      <div class="trust-row">
+        <span class="trust-label">媒体报道</span>
+        <div class="trust-logos">
+          <span class="trust-logo">36氪</span>
+          <span class="trust-logo">虎嗅</span>
+          <span class="trust-logo">界面新闻</span>
+          <span class="trust-logo">B站科技</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 案例轮播 -->
+  <section class="section showcase">
+    <div class="container">
+      <h2 class="section-title" data-animate>看看AI的设计效果</h2>
+      <div class="carousel" data-animate>
+        <div class="carousel-track-wrap">
+          <div class="carousel-track" id="carousel-track">
+            <div class="carousel-slide"><div class="case-compare"><div class="case-before">改造前</div><div class="case-after">改造后</div></div><p class="case-label">现代简约 · 客厅</p></div>
+            <div class="carousel-slide"><div class="case-compare"><div class="case-before">改造前</div><div class="case-after">改造后</div></div><p class="case-label">新中式 · 卧室</p></div>
+            <div class="carousel-slide"><div class="case-compare"><div class="case-before">改造前</div><div class="case-after">改造后</div></div><p class="case-label">北欧风 · 书房</p></div>
+            <div class="carousel-slide"><div class="case-compare"><div class="case-before">改造前</div><div class="case-after">改造后</div></div><p class="case-label">工业风 · 餐厅</p></div>
+          </div>
+        </div>
+        <button class="carousel-btn carousel-prev" id="carousel-prev">‹</button>
+        <button class="carousel-btn carousel-next" id="carousel-next">›</button>
+        <div class="carousel-dots" id="carousel-dots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 毛坯变精装 -->
+  <section class="section feature-block">
+    <div class="container">
+      <div class="feature-grid">
+        <div class="feature-text" data-animate>
+          <h2 class="section-title text-left">毛坯房一键变精装</h2>
+          <p>从空荡荡的毛坯房开始，看 AINterior 一步步把它变成精致装修空间。</p>
+          <p>添加墙纸、地板、家具、灯光，甚至人物——让你的空间活起来。从四面白墙到完整的、充满生活气息的精装房。</p>
+        </div>
+        <div class="feature-media" data-animate>
+          <div class="video-placeholder">
+            <div class="video-play-btn">▶</div>
+            <span>毛坯 → 精装 30秒演示</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D沉浸 -->
+  <section class="section feature-block alt">
+    <div class="container">
+      <div class="feature-grid reverse">
+        <div class="feature-text" data-animate>
+          <h2 class="section-title text-left">走进你的设计，3D漫游</h2>
+          <p>以前所未有的方式体验你的室内设计。把任何真实空间的室内设计变成完全沉浸式的3D环境。</p>
+          <p class="tech-badge">AINterior 是 World Labs 官方启动合作伙伴 🤝</p>
+        </div>
+        <div class="feature-media" data-animate>
+          <div class="video-placeholder">
+            <div class="video-play-btn">▶</div>
+            <span>3D 漫游体验</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 设计风格 -->
+  <section class="section styles" id="styles">
+    <div class="container">
+      <h2 class="section-title" data-animate>多种设计风格，总有你喜欢的</h2>
+      <div class="styles-grid" data-animate>
+        <div class="style-card"><span class="style-icon">🌿</span><span>现代简约</span></div>
+        <div class="style-card"><span class="style-icon">❄️</span><span>北欧风</span></div>
+        <div class="style-card"><span class="style-icon">🏮</span><span>新中式</span></div>
+        <div class="style-card"><span class="style-icon">🏭</span><span>工业风</span></div>
+        <div class="style-card"><span class="style-icon">🌹</span><span>轻法式</span></div>
+        <div class="style-card"><span class="style-icon">🪵</span><span>日式原木</span></div>
+        <div class="style-card"><span class="style-icon">🏰</span><span>美式复古</span></div>
+        <div class="style-card"><span class="style-icon">🪷</span><span>侘寂风</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 评价 -->
+  <section class="section testimonials">
+    <div class="container">
+      <h2 class="section-title" data-animate>用户怎么说</h2>
+      <div class="testimonials-grid" data-animate>
+        <div class="testimonial-card"><div class="testimonial-avatar">张</div><h4>张先生</h4><div class="stars">★★★★★</div><p>"装修公司报价贵得离谱，用AINterior自己设计，省了至少两万设计费。"</p></div>
+        <div class="testimonial-card"><div class="testimonial-avatar">李</div><h4>李女士</h4><div class="stars">★★★★★</div><p>"买了套精装房想改风格，先AI试了轻法式，效果太满意了！"</p></div>
+        <div class="testimonial-card"><div class="testimonial-avatar">王</div><h4>王设计师</h4><div class="stars">★★★★☆</div><p>"作为设计师，拿这个给客户出方案太方便了。以前3天的工作现在2小时搞定。"</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 定价 -->
+  <section class="section pricing" id="pricing">
+    <div class="container">
+      <h2 class="section-title" data-animate>选择适合你的方案</h2>
+      <div class="billing-toggle" data-animate>
+        <button class="toggle-btn active" data-plan="monthly">月付</button>
+        <button class="toggle-btn" data-plan="yearly">年付 <span class="discount-badge">省20%</span></button>
+      </div>
+      <div class="pricing-grid" data-animate>
+        <div class="pricing-card">
+          <h3>基础版</h3>
+          <p class="price" data-monthly="¥0" data-yearly="¥0">¥0</p>
+          <p class="price-period">永久免费</p>
+          <ul class="price-features">
+            <li>✓ 每月 10 次AI设计</li>
+            <li>✓ 8 种设计风格</li>
+            <li>✓ 基础效果图导出</li>
+            <li class="na">✗ 高清渲染</li>
+            <li class="na">✗ 3D漫游</li>
+            <li class="na">✗ 毛坯改造</li>
+          </ul>
+          <a href="login/" class="btn btn-outline price-btn">免费开始</a>
+        </div>
+        <div class="pricing-card featured">
+          <div class="popular-badge">最受欢迎</div>
+          <h3>专业版</h3>
+          <p class="price" data-monthly="¥99" data-yearly="¥79">¥99</p>
+          <p class="price-period">/月</p>
+          <ul class="price-features">
+            <li>✓ 每月 200 次AI设计</li>
+            <li>✓ 8 种设计风格 + 自定义</li>
+            <li>✓ 4K 高清渲染</li>
+            <li>✓ 3D漫游 (50次/月)</li>
+            <li>✓ 毛坯改造</li>
+            <li class="na">✗ 团队协作</li>
+          </ul>
+          <a href="login/?signup=1&plan=pro" class="btn btn-gradient price-btn">立即订阅</a>
+        </div>
+        <div class="pricing-card">
+          <h3>企业版</h3>
+          <p class="price" data-monthly="¥299" data-yearly="¥239">¥299</p>
+          <p class="price-period">/月</p>
+          <ul class="price-features">
+            <li>✓ 无限次AI设计</li>
+            <li>✓ 所有风格 + 品牌定制</li>
+            <li>✓ 8K 超清渲染</li>
+            <li>✓ 3D漫游 (无限次)</li>
+            <li>✓ 毛坯改造 + 施工图</li>
+            <li>✓ 团队协作 (10人)</li>
+          </ul>
+          <a href="login/?signup=1&plan=enterprise" class="btn btn-outline price-btn">联系销售</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq-section">
+    <div class="container">
+      <h2 class="section-title" data-animate>常见问题</h2>
+      <div class="faq-list" data-animate>
+        <div class="faq-item active">
+          <div class="faq-question">AI设计的图能直接用吗？<span class="faq-icon">+</span></div>
+          <div class="faq-answer">可以。我们的AI生成的效果图达到照片级精度，可以直接用于装修参考、设计提案。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">需要什么样的照片？<span class="faq-icon">+</span></div>
+          <div class="faq-answer">任意手机拍摄的房间照片即可。建议光线充足、角度水平，效果最佳。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">免费版和付费版有什么区别？<span class="faq-icon">+</span></div>
+          <div class="faq-answer">免费版每月10次设计，基础分辨率。专业版200次+4K+3D漫游。企业版无限次+团队协作。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-col">
+        <h4>AINterior™</h4>
+        <p>AI室内设计大师，让每个人都能成为自己家的设计师。</p>
+        <p class="footer-email">📧 hi@ainterior.cn</p>
+      </div>
+      <div class="footer-col">
+        <h4>产品</h4>
+        <a href="#design">AI设计</a>
+        <a href="gallery/">案例展示</a>
+        <a href="pricing/">定价方案</a>
+        <a href="#styles">设计风格</a>
+      </div>
+      <div class="footer-col">
+        <h4>支持</h4>
+        <a href="#">帮助中心</a>
+        <a href="#">联系我们</a>
+        <a href="#">意见反馈</a>
+      </div>
+      <div class="footer-col">
+        <h4>关于</h4>
+        <a href="#">关于我们</a>
+        <a href="#">合作伙伴</a>
+        <a href="#">隐私政策</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2025 AINterior. All rights reserved.</p>
+        <p class="icp">沪ICP备2025XXXXXX号-1</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

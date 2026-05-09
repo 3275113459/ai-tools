@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的设计 - AINterior | AI室内设计大师</title>
+  <link rel="icon" href="../favicon/favicon.ico">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .dashboard-page{padding:100px 24px 60px}
+    .dashboard-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-wrap:wrap;gap:16px}
+    .dashboard-header h1{font-size:1.8rem;background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .dashboard-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:40px}
+    .ds-card{padding:24px;border-radius:var(--radius-lg);background:var(--bg-card);border:1px solid var(--border-color);text-align:center}
+    .ds-number{font-size:2rem;font-weight:900;background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .ds-label{font-size:13px;color:var(--text-muted);margin-top:4px}
+    .dashboard-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+    .dashboard-design-item{border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-card);border:1px solid var(--border-color);transition:var(--transition)}
+    .dashboard-design-item:hover{border-color:var(--accent);transform:translateY(-2px)}
+    .dd-thumb{aspect-ratio:16/12;background:var(--bg-primary);display:flex;gap:2px;overflow:hidden}
+    .dd-thumb img{flex:1;min-width:0;object-fit:cover;width:50%}
+    .dd-info{padding:14px;display:flex;flex-direction:column;gap:4px}
+    .dd-info strong{font-size:14px;color:var(--text-primary)}
+    .dd-info span{font-size:12px;color:var(--text-secondary)}
+    .dd-info small{font-size:11px;color:var(--text-muted)}
+    .btn-sm-danger{padding:6px 16px;border-radius:var(--radius-sm);border:1px solid var(--border-color);background:transparent;color:var(--text-muted);cursor:pointer;font-size:12px;font-family:var(--font)}
+    .btn-sm-danger:hover{color:#ef4444;border-color:#ef4444}
+    .empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
+    .empty-state .big-icon{font-size:3rem;margin-bottom:16px}
+  </style>
+</head>
+<body>
+  <header class="header shadow" id="header">
+    <div class="container header-inner">
+      <a href="../" class="logo">AINterior<span class="tm">™</span></a>
+      <nav class="nav" id="nav">
+        <a href="../#design">AI设计</a>
+        <a href="../gallery/">案例展示</a>
+        <a href="../pricing/">定价方案</a>
+        <a href="./" class="nav-login">我的</a>
+        <a href="../login/" class="btn btn-sm btn-outline nav-register" id="logout-btn">退出</a>
+      </nav>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <section class="dashboard-page" id="dashboard-content">
+    <div class="container">
+      <div class="dashboard-header">
+        <h1>👤 我的设计中心</h1>
+        <div>
+          <a href="../#design" class="btn btn-gradient btn-sm">+ 新建设计</a>
+        </div>
+      </div>
+
+      <div class="dashboard-stats">
+        <div class="ds-card">
+          <div class="ds-number" id="dashboard-remaining">-</div>
+          <div class="ds-label">本月剩余次数</div>
+        </div>
+        <div class="ds-card">
+          <div class="ds-number" id="dashboard-used">-</div>
+          <div class="ds-label">已使用</div>
+        </div>
+        <div class="ds-card">
+          <div class="ds-number" id="dashboard-total">-</div>
+          <div class="ds-label">总次数</div>
+        </div>
+        <div class="ds-card">
+          <div class="ds-number" id="dashboard-plan">-</div>
+          <div class="ds-label">当前套餐</div>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.2rem;margin-bottom:16px;color:var(--text-secondary)">📂 我的设计记录</h2>
+      <div class="dashboard-grid" id="dashboard-designs">
+        <div class="empty-state">
+          <div class="big-icon">🎨</div>
+          <p>加载中...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-col">
+        <h4>AINterior™</h4>
+        <p>AI室内设计大师。</p>
+      </div>
+      <div class="footer-col">
+        <h4>产品</h4>
+        <a href="../#design">AI设计</a>
+        <a href="../pricing/">定价方案</a>
+      </div>
+      <div class="footer-col">
+        <h4>支持</h4>
+        <a href="#">帮助中心</a>
+        <a href="#">联系我们</a>
+      </div>
+      <div class="footer-col">
+        <h4>关于</h4>
+        <a href="#">隐私政策</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2025 AINterior</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
